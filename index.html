@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ AI性格测试神作生成器 | 小红书爆款工具</title>
+    <style>
+        :root {
+            --primary-color: #ff2442; /* 小红书红 */
+            --primary-hover: #e61e3c;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-main: #222222;
+            --text-sub: #666666;
+            --border-radius-lg: 20px;
+            --border-radius-sm: 12px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; padding: 20px; display: flex; justify-content: center; }
+
+        .container { width: 100%; max-width: 480px; background: var(--card-bg); border-radius: var(--border-radius-lg); box-shadow: var(--shadow); overflow: hidden; position: relative; }
+
+        /* 顶部导航/标题 */
+        header { padding: 30px 20px; text-align: center; background: linear-gradient(180deg, #fff0f1 0%, #fff 100%); }
+        header h1 { font-size: 24px; font-weight: 800; color: #000; letter-spacing: -0.5px; margin-bottom: 8px; }
+        header p { font-size: 14px; color: var(--text-sub); }
+
+        /* 内容区块 */
+        .content-section { padding: 0 20px 30px; }
+
+        /* 表单样式 */
+        .input-group { margin-bottom: 18px; }
+        label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #111; }
+        select, input { 
+            width: 100%; padding: 14px 16px; border: 1.5px solid #f0f0f0; border-radius: var(--border-radius-sm); 
+            font-size: 15px; outline: none; transition: all 0.3s; background-color: #fcfcfc;
+        }
+        select:focus, input:focus { border-color: var(--primary-color); background-color: #fff; box-shadow: 0 0 0 3px rgba(255,36,66,0.1); }
+
+        /* 按钮体系 */
+        .btn { 
+            width: 100%; padding: 15px; border: none; border-radius: 30px; font-size: 16px; font-weight: 700; 
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-main { background-color: #000; color: #fff; }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn-main:active { transform: scale(0.98); }
+
+        .btn-accent { background-color: var(--primary-color); color: #fff; margin-top: 15px; }
+        .btn-accent:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+
+        .btn-outline { background: transparent; border: 1.5px solid #eee; color: #444; margin-top: 10px; font-size: 14px; }
+
+        /* 结果展示区 */
+        #result-display-area { display: none; border-top: 8px solid #f7f7f7; padding: 25px 20px; animation: fadeInUp 0.6s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-tag { font-size: 16px; font-weight: 800; margin: 25px 0 15px; display: flex; align-items: center; gap: 8px; }
+        .section-tag::before { content: ''; width: 4px; height: 18px; background: var(--primary-color); border-radius: 2px; }
+
+        /* 判定逻辑卡片 */
+        .logic-card { background: #fdf2f2; border: 1px solid #fee2e2; border-radius: var(--border-radius-sm); padding: 15px; margin-bottom: 20px; }
+        .logic-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #ffdada; }
+        .logic-hint { font-size: 11px; color: var(--primary-color); margin-top: 8px; text-align: center; font-weight: 600; }
+
+        /* 答题系统全屏遮罩 */
+        #quiz-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #fff; z-index: 1000; padding: 40px 20px; flex-direction: column;
+        }
+        .quiz-progress { width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-bottom: 40px; }
+        .progress-fill { height: 100%; background: var(--primary-color); width: 0%; transition: width 0.3s; }
+        .quiz-q-num { font-size: 14px; color: var(--text-sub); margin-bottom: 10px; }
+        .quiz-question { font-size: 20px; font-weight: 800; margin-bottom: 30px; line-height: 1.4; }
+        .option-btn { 
+            width: 100%; padding: 18px; background: #f7f7f7; border: 1px solid #eee; 
+            border-radius: var(--border-radius-sm); text-align: left; margin-bottom: 12px; 
+            font-size: 15px; cursor: pointer; transition: 0.2s;
+        }
+        .option-btn:hover { background: #fff1f2; border-color: var(--primary-color); color: var(--primary-color); }
+
+        /* 高级版预览 */
+        .pro-preview { 
+            margin-top: 30px; padding: 20px; border: 2px solid transparent; border-radius: var(--border-radius-sm);
+            background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #ff2442, #ffb824) border-box;
+            position: relative;
+        }
+        .pro-badge { position: absolute; top: -12px; right: 15px; background: #000; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+        .pro-item { background: #fafafa; border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid #ffb824; }
+        .pro-item h5 { font-size: 13px; color: #333; margin-bottom: 4px; }
+        .pro-item p { font-size: 12px; color: #777; }
+
+        /* 结果最终页 */
+        .final-result-card { text-align: center; padding: 40px 0; }
+        .final-title { font-size: 14px; color: var(--text-sub); margin-bottom: 10px; }
+        .final-name { font-size: 32px; font-weight: 900; color: var(--primary-color); margin-bottom: 20px; }
+        .final-desc { background: #f9f9f9; padding: 20px; border-radius: 15px; font-size: 14px; text-align: left; margin-bottom: 20px; color: #444; line-height: 1.8; }
+
+        /* 加载动画 */
+        .loading-spinner { display: none; text-align: center; padding: 40px 0; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .copy-tag { background: #f0f0f0; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; cursor: pointer; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 配置页面 -->
+    <div id="config-page">
+        <header>
+            <h1>✨ AI性格测试神作生成器</h1>
+            <p>输入你的灵感，3秒生成爆款可测原型</p>
+        </header>
+
+        <div class="content-section">
+            <div class="input-group">
+                <label>1. 选择测试主题</label>
+                <select id="testType">
+                    <option value="恋爱人格">恋爱人格测试</option>
+                    <option value="暗黑人格">暗黑人格测试</option>
+                    <option value="星座人格">星座人格测试</option>
+                    <option value="职场动物">职场动物人格</option>
+                </select>
+                <input type="text" id="customType" placeholder="🚀 或输入自定义主题（如：社恐人格、渣男识别）" style="margin-top:10px">
+            </div>
+
+            <div class="input-group">
+                <label>2. 文案风格风格</label>
+                <input type="text" id="testStyle" placeholder="例如：毒舌一点、温柔治愈、深度心理学向">
+            </div>
+
+            <button class="btn btn-main" onclick="startGeneration()">
+                <span>🪄</span> 立即生成测试模型
+            </button>
+        </div>
+    </div>
+
+    <!-- 加载中 -->
+    <div id="loading-area" class="loading-spinner">
+        <div class="spinner"></div>
+        <p id="loading-text">正在分析人格维度...</p>
+    </div>
+
+    <!-- 生成结果页面 -->
+    <div id="result-display-area">
+        <div id="basic-results">
+            <div class="section-tag">👉 测试判定逻辑</div>
+            <div class="logic-card" id="logic-box">
+                <!-- 逻辑动态注入 -->
+            </div>
+
+            <div class="section-tag">🧩 题目预览 (共8题)</div>
+            <div id="q-preview-list"></div>
+
+            <div class="section-tag">🔥 爆款推广标题</div>
+            <div id="title-list"></div>
+
+            <button class="btn btn-accent" onclick="initQuizMode()">
+                <span>🎮</span> 开始真实测试体验 (预览)
+            </button>
+        </div>
+
+        <!-- 高级版预览区 -->
+        <div class="pro-preview">
+            <div class="pro-badge">PRO 升级版</div>
+            <div class="section-tag" style="margin-top:0">💎 高级版模型预览</div>
+            <p style="font-size: 12px; color: #666; margin-bottom: 15px;">付费版包含更深层的行为逻辑分析</p>
+            
+            <div class="pro-item">
+                <h5>💔 恋爱致命弱点分析</h5>
+                <p>基于弗洛伊德人格理论，挖掘你在亲密关系中潜意识的恐惧...</p>
+            </div>
+            <div class="pro-item">
+                <h5>🧲 磁场吸引力报告</h5>
+                <p>揭秘哪种人格会被你深度吸引，以及如何识破对方的伪装...</p>
+            </div>
+            <div class="pro-item">
+                <h5>🗡️ 一句狠话总结</h5>
+                <p>不留情面的真话，直击灵魂深处的性格缺陷。</p>
+            </div>
+
+            <button class="btn btn-main" style="margin-top:15px; background:linear-gradient(90deg, #000, #444)" onclick="handleUpgrade()">
+                解锁高级版 (￥9.9)
+            </button>
+        </div>
+        <div style="height: 40px;"></div>
+    </div>
+</div>
+
+<!-- 沉浸式答题系统 -->
+<div id="quiz-overlay">
+    <div class="quiz-progress"><div class="progress-fill" id="p-fill"></div></div>
+    <div id="quiz-container">
+        <!-- 题目动态加载 -->
+    </div>
+</div>
+
+<script>
+    // --- 数据 Mock ---
+    const MOCK_DATA = {
+        questions: [
+            { q: "1. 假如你独自在荒岛发现一扇门，你会？", a: "毫不犹豫推开", b: "在门口观察很久", c: "找武器防身再进", d: "绕路走开" },
+            { q: "2. 遇到不喜欢但很热情的同事，你会？", a: "礼貌微笑但疏离", b: "硬着头皮迎合", c: "直接冷脸走开", d: "心里吐槽表面客气" },
+            { q: "3. 看到朋友圈有人发EMO文字，你的第一反应？", a: "关心问候", b: "默默点赞", c: "直接滑走", d: "觉得对方太矫情" },
+            { q: "4. 如果生命只剩24小时，你会？", a: "和家人告别", b: "疯狂消费发泄", c: "独自静静发呆", d: "完成最后一件未了心愿" },
+            { q: "5. 你的手机通常保持什么电量你会焦虑？", a: "低于80%", b: "关机前一秒", c: "低于20%", d: "从不焦虑" },
+            { q: "6. 在社交聚会中，你是哪种角色？", a: "气氛组组长", b: "角落透明人", c: "默默干饭王", d: "组织协调者" },
+            { q: "7. 收到一份匿名表白信，你觉得？", a: "谁在恶作剧", b: "充满期待", c: "感到困扰", d: "立刻开始排查对象" },
+            { q: "8. 面对压力，你的解压天花板是？", a: "暴力运动", b: "报复性睡眠", c: "深度大哭", d: "消失一整天" }
+        ],
+        results: {
+            A: { name: "流浪诗人型", desc: "你拥有一颗极度渴望自由的灵魂。在现实的枷锁中，你总能找到通往浪漫的缝隙。你不屑于世俗的标准，你的直觉是你唯一的指南针。你可能会显得有些格格不入，但这正是你最迷人的地方。你最容易吸引那些循规蹈矩却渴望叛逆的人。" },
+            B: { name: "精致猫系型", desc: "你有很强的边界感，对外冷内热这个词诠释得淋漓尽致。你不是高冷，只是懒得社交。你只对极少数通过你筛选的人展示你的柔软。你对环境极其敏感，能在第一时间捕捉到危险或虚伪。你的聪明在于，你从不轻易让自己陷入被动。" },
+            C: { name: "人间清醒型", desc: "逻辑和理性是你对抗世界的武器。你很难被洗脑，也从不自我感动。在别人感性用事时，你已经在脑海中推演出了最坏的结果。这种疏离感让你在职场和生活中都能保持高效，但也偶尔让你感到孤独。你不需要别人的理解，你只需要掌控感。" },
+            D: { name: "暖心太阳型", desc: "你是天生的能量泵，总能发现生活中细碎的美好。你的包容度极高，身边的人和你相处都会感到极度舒适。你并不傻，你只是选择了善良和乐观。你最怕的事情是让别人失望，这种责任感有时会让你感到疲惫，但你依然停不下散发光热。" }
+        }
+    };
+
+    let currentTheme = "";
+    let quizAnswers = [];
+    let currentQIndex = 0;
+
+    // --- 逻辑控制 ---
+
+    function startGeneration() {
+        const inputVal = document.getElementById('customType').value;
+        const selectVal = document.getElementById('testType').value;
+        currentTheme = inputVal || selectVal;
+
+        document.getElementById('config-page').style.display = 'none';
+        const loading = document.getElementById('loading-area');
+        loading.style.display = 'block';
+
+        const steps = ["正在提取${theme}核心维度...", "正在构建逻辑判定树...", "正在生成拟真题目...", "AI渲染完成！"];
+        let stepIdx = 0;
+
+        const timer = setInterval(() => {
+            document.getElementById('loading-text').innerText = steps[stepIdx].replace('${theme}', currentTheme);
+            stepIdx++;
+            if(stepIdx >= steps.length) {
+                clearInterval(timer);
+                loading.style.display = 'none';
+                showResults();
+            }
+        }, 800);
+    }
+
+    function showResults() {
+        const resArea = document.getElementById('result-display-area');
+        resArea.style.display = 'block';
+
+        // 判定逻辑
+        document.getElementById('logic-box').innerHTML = `
+            <div class="logic-item"><span>🟢 选择 A 最多</span><b>${MOCK_DATA.results.A.name}</b></div>
+            <div class="logic-item"><span>🔵 选择 B 最多</span><b>${MOCK_DATA.results.B.name}</b></div>
+            <div class="logic-item"><span>🔴 选择 C 最多</span><b>${MOCK_DATA.results.C.name}</b></div>
+            <div class="logic-item"><span>🟡 选择 D 最多</span><b>${MOCK_DATA.results.D.name}</b></div>
+            <p class="logic-hint">⚠️ 请根据答题统计选择最多的选项获取结果</p>
+        `;
+
+        // 预览题目
+        document.getElementById('q-preview-list').innerHTML = MOCK_DATA.questions.slice(0,3).map(q => `
+            <div style="font-size:13px; color:#666; margin-bottom:10px;">• ${q.q}</div>
+        `).join('') + `<div style="color:var(--primary-color); font-size:12px;">...等 8 道核心题目</div>`;
+
+        // 标题
+        const titles = [
+            `✨ 准到发毛！朋友圈都在测的【${currentTheme}】测试`,
+            `🧩 谁懂啊！这个【${currentTheme}】把我的灵魂看透了...`,
+            `⚠️ 慎入！这可能是你做过最真实的【${currentTheme}】人格分析`
+        ];
+        document.getElementById('title-list').innerHTML = titles.map(t => `
+            <span class="copy-tag" onclick="alert('标题已复制')">${t}</span>
+        `).join('');
+
+        resArea.scrollIntoView({behavior: 'smooth'});
+    }
+
+    // --- 答题系统交互 ---
+
+    function initQuizMode() {
+        quizAnswers = [];
+        currentQIndex = 0;
+        document.getElementById('quiz-overlay').style.display = 'flex';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = MOCK_DATA.questions[currentQIndex];
+        const progress = ((currentQIndex + 1) / MOCK_DATA.questions.length) * 100;
+        document.getElementById('p-fill').style.width = `${progress}%`;
+
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="quiz-q-num">第 ${currentQIndex + 1} 题 / 共 8 题</div>
+            <div class="quiz-question">${qData.q.replace(/^\d\. /, '')}</div>
+            <button class="option-btn" onclick="handleAnswer('A')">A. ${qData.a}</button>
+            <button class="option-btn" onclick="handleAnswer('B')">B. ${qData.b}</button>
+            <button class="option-btn" onclick="handleAnswer('C')">C. ${qData.c}</button>
+            <button class="option-btn" onclick="handleAnswer('D')">D. ${qData.d}</button>
+            <button class="btn btn-outline" onclick="closeQuiz()">放弃测试</button>
+        `;
+    }
+
+    function handleAnswer(ans) {
+        quizAnswers.push(ans);
+        if(currentQIndex < MOCK_DATA.questions.length - 1) {
+            currentQIndex++;
+            renderQuestion();
+        } else {
+            showFinalResult();
+        }
+    }
+
+    function showFinalResult() {
+        // 简单统计出现次数最多的选项
+        const counts = quizAnswers.reduce((acc, cur) => {
+            acc[cur] = (acc[cur] || 0) + 1;
+            return acc;
+        }, {});
+        const winner = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+        const resultData = MOCK_DATA.results[winner];
+
+        document.getElementById('quiz-container').innerHTML = `
+            <div class="final-result-card">
+                <p class="final-title">基于 ${currentTheme} 模型，你的结果是：</p>
+                <div class="final-name">${resultData.name}</div>
+                <div class="final-desc">${resultData.desc}</div>
+                <button class="btn btn-accent" onclick="alert('结果已生成专属长图，请截屏保存')">保存我的分析报告</button>
+                <button class="btn btn-outline" onclick="closeQuiz()">返回生成器</button>
+            </div>
+        `;
+    }
+
+    function closeQuiz() {
+        document.getElementById('quiz-overlay').style.display = 'none';
+    }
+
+    // --- 变现跳转逻辑 ---
+
+    function handleUpgrade() {
+        if(confirm("即将跳转支付页面...\n\n升级后您将获得：\n1. 12道深度测试题库\n2. 6种隐藏人格维度\n3. 自动生成小红书爆款长图功能")) {
+            window.open("https://mianbaoduo.com/example_pay_link", "_blank"); // 此处替换为你的真实知识付费链接
+        }
+    }
+</script>
+
+</body>
+</html>
